@@ -64,10 +64,10 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre('save', function (next) {
-  let genSalt = bcrypt.genSaltSync(10);
-  let newPass = bcrypt.hashSync(this.password, genSalt)
-  this.password = newPass;
-})
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  const salt = bcrypt.genSaltSync(10);
+  this.password = bcrypt.hashSync(this.password, salt);
+});
 
 module.exports = mongoose.model("user", userSchema);
